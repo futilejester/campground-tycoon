@@ -1,29 +1,37 @@
+import { useEffect } from 'react'
 import { IsometricGrid } from './components/IsometricGrid'
-import { useWorldStore } from './stores/worldStore'
+import { Sidebar } from './components/Sidebar'
+import { TopBar } from './components/TopBar'
+import { GuestsPanel } from './components/GuestsPanel'
+import { useGameLoop } from './hooks/useGameLoop'
+import { useAutosave } from './hooks/useAutosave'
+import { useLoadGame } from './hooks/useLoadGame'
+import { warmupOllama } from './lib/ollama'
 
 function App() {
-  const regenerate = useWorldStore((s) => s.regenerate)
+  const { loaded } = useLoadGame()
+  useGameLoop()
+  useAutosave(loaded)
+
+  useEffect(() => { warmupOllama() }, [])
+
+  if (!loaded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-slate-300">
+        <div className="text-sm animate-pulse">Loading campground…</div>
+      </div>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100">
-      <header className="border-b border-slate-800 px-8 py-4">
-        <h1 className="text-2xl font-bold">🏕️ Campground Tycoon</h1>
-        <p className="text-xs text-slate-400 mt-0.5">
-          Week 9 · Milestone 1 · The world
-        </p>
-      </header>
-
-      <div className="px-8 py-4">
-        <button
-          onClick={regenerate}
-          className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm"
-        >
-          Regenerate terrain
-        </button>
-      </div>
-
-      <div className="flex justify-center px-8 pb-16 overflow-auto">
-        <IsometricGrid />
+    <div className="min-h-screen flex flex-col bg-slate-900 text-slate-100">
+      <TopBar />
+      <div className="flex flex-1 min-h-0">
+        <Sidebar />
+        <main className="flex-1 overflow-auto flex items-start justify-center p-8">
+          <IsometricGrid />
+        </main>
+        <GuestsPanel />
       </div>
     </div>
   )
